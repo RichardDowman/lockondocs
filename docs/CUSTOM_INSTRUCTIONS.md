@@ -38,7 +38,7 @@
 
 ### Build Tracking
 
-- **Build counter:** Track all builds in `build_state.md`. Current counter: 49.
+- **Build counter:** Track all builds in `build_state.md`. Current counter: 50.
 - **Prompt the user** to review/update `build_state.md` every 5 build updates.
 - `build_state.md` is **always additive** - never remove entries, only append new ones.
 
@@ -127,5 +127,5 @@ These are the tiers from Tracey's Digital Vault Architecture brief, tracked sepa
 | Docs format | .md |
 | Currency | GBP (USD at ~1.27) |
 | Data sensitivity | High (PII, medical, school) |
-| Build counter | 49 |
+| Build counter | 50 |
 | Current phase | Phases 1 and 2 complete; client Phases A, B and C built (Builds 25 to 31); Phase 3 (GoodBarber) next |

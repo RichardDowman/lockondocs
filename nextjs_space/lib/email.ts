@@ -82,6 +82,21 @@ export async function sendAppEmail({
   preview,
 }: SendArgs): Promise<boolean> {
   const previewText = preview ?? toPreview(html);
+  // RFC 2606 reserved domains can never receive mail and the provider rejects
+  // them, so they are logged as not sent instead of being attempted.
+  if (/@(?:[^@]+\.)?(?:example\.(?:com|net|org)|example|invalid|test|localhost)$/i.test(recipientEmail.trim())) {
+    await recordEmailLog({
+      recipientEmail,
+      subject,
+      status: "failed",
+      logType,
+      userId,
+      documentId,
+      preview: previewText,
+      error: "Reserved test domain, not sent",
+    });
+    return false;
+  }
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error("sendAppEmail: RESEND_API_KEY is not configured.");

@@ -127,6 +127,7 @@ These are considerations for the developer and Tracey to confirm. They are not l
 
 - **Weekly code backup to GitHub:** a scheduled job pushes the application source to RichardDowman/lockondocs (main). It uses a dedicated working clone, never touches the managed project's own version control, and excludes dependencies, build output and all secret and environment files, so no credentials are committed.
 - **Daily storage verification:** a scheduled job reads the database read-only to confirm document count, total bytes and distinct users, and records the snapshot. It performs only reads plus a single status write, so it cannot alter or delete documents. This is a verification and inventory snapshot, not a physical second copy. A true second-copy backup would need a separate destination bucket and would add storage cost; it was intentionally deferred pending a developer decision (see open decisions).
+- Build 50: daily storage verification moved to cron-job.org (POST /api/cron/storage-verify), writing the BackupLog row directly. The weekly GitHub backup stays on its existing scheduler. See scheduled-jobs.md.
 - Both jobs record their result to the `BackupLog` table (via the `/api/backups/ingest` endpoint), and the admin Backups screen surfaces the latest status and history.
 
 ## Production cutover checklist

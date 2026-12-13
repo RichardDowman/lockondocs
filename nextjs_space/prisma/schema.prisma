@@ -225,3 +225,20 @@ model BackupLog {
   @@index([type, createdAt])
   @@index([createdAt])
 }
+
+// Short database lease and last-run summary for each scheduled job called by
+// cron-job.org (/api/cron/<job>). A call may only run while it holds the lease
+// (lockedUntil in the future), so two runs of the same job never overlap.
+// lastSummary holds counts only. state holds small job cursors (for example the
+// storage spot check position), never personal data.
+model CronLease {
+  job            String    @id
+  holder         String?
+  lockedUntil    DateTime  @default(now())
+  lastStartedAt  DateTime?
+  lastFinishedAt DateTime?
+  lastStatus     String?
+  lastSummary    Json?
+  state          Json?
+  updatedAt      DateTime  @updatedAt
+}

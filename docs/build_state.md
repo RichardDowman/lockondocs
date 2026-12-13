@@ -992,3 +992,16 @@ Richard supplied LockOnDocs_40_Vault_Icons.zip and requested a branded icon sele
 - Real handset, cross-origin GoodBarber and native-shell behavior remain unverified. No existing user folders or documents were changed. Updated files.md and build counters.
 
 Checkpoint only, not deployed. Counter 49. Next review Build 50.
+
+## Build 50 (12/6/2026) - Scheduled jobs moved to cron-job.org
+
+Richard asked to move every LockonDocs scheduled job from the previous AI agent scheduled tasks to cron-job.org, separate from K4F, Barnwell and Eazi, with jobs labelled "- LD".
+
+- Inventory: reminder dispatch task 4e3f48253 (daily 20:30, already paused before this build), storage verification task daeb54235 (daily 15:00, active, read-only on the app database), weekly GitHub backup 16e6cf5bb3 (Sundays 15:00, active, no database). The GitHub backup cannot run as an HTTP call and stays where it is.
+- New secured POST endpoints /api/cron/reminders and /api/cron/storage-verify (lib/cron.ts): per-job 48-character secrets CRON_SECRET_REMINDERS and CRON_SECRET_STORAGE_VERIFY, constant-time comparison, POST only, CronLease database lease (45 s), 18 s work budget with catch-up calls, claim-before-send idempotent reminders, once-per-London-day storage verification with a rotating 20-file existence spot check, counts-only responses and audit entries. Additive CronLease table applied without data loss. Old routes and secrets kept for rollback.
+- lib/email.ts now refuses reserved test domains (example.com and similar) and logs them as not sent. This removed the long-standing Resend 422 test-address warning.
+- cron-job.org: created 9024075 "LockonDocs - Daily reminder emails - LD" and 9024076 "LockonDocs - Daily storage verification - LD", both disabled until deploy. Renamed 9022053 to "LockonDocs - Daily reminder dispatch (legacy) - LD", timeout 60 to 30 s, recovery alert on; left enabled on the old endpoint because it is the only live reminder trigger. K4F jobs untouched.
+- Tests: scripts/test-cron.ts 32 passed, 0 failed (wrong, missing, truncated and other-job secrets, GET/PUT refused, dry runs on live data with no changes, fixture sends, repeat call, 6 overlapping calls, held and expired lease, storage fixture). Fixtures removed. test_nextjs_project passed with no email warning.
+- Not done until deploy: enabling the new jobs, disabling 9022053 and pausing task daeb54235. See docs/scheduled-jobs.md (deploy gate, rollback, risk plan).
+
+Checkpoint only, not deployed. Counter 50. This is the 5-build review point (Builds 46 to 50); next review Build 55.
